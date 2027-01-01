@@ -7,7 +7,7 @@ from itsdangerous import BadSignature, TimestampSigner
 
 USER, PASSWORD = os.environ["ADMIN_USER"], os.environ["ADMIN_PASSWORD"]
 AGENT, TOKEN = os.environ["AGENT_URL"].rstrip("/"), os.environ["AGENT_TOKEN"]
-assert AGENT.startswith("https://"), "AGENT_URL must be https"
+assert AGENT.startswith(("https://", "http://agent:")), "AGENT_URL must be https or the internal agent"
 
 def secret():
     if s := os.getenv("SESSION_SECRET"): return s
@@ -64,7 +64,7 @@ async def ws(sock: WebSocket, pid: int):
     if pid not in (1, 2) or not authed(sock) or not same_origin(sock):
         return await sock.close(1008)
     await sock.accept()
-    url = AGENT.replace("https://", "wss://") + f"/ws/{pid}"
+    url = AGENT.replace("http", "ws", 1) + f"/ws/{pid}"
     async with websockets.connect(url, additional_headers=AUTH, max_size=None) as up:
         async def down():
             async for m in up: await sock.send_bytes(m)
