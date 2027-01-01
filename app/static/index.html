@@ -6,24 +6,25 @@
 <meta name="theme-color" content="#121826">
 <title>Cloud Phones</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#121826;color:#e8ecf4;font-size:15px;padding:20px}
-button,input{font:inherit;color:inherit;background:#26324a;border:1px solid #34435f;border-radius:9px;padding:10px 13px;margin:3px}
-button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.go{background:#ffb547;color:#121826;border-color:#ffb547;font-weight:700}
-#login{width:min(100%,390px);margin:12vh auto 0;padding:24px;background:#1b2334;border:1px solid #34435f;border-radius:18px;display:grid;gap:10px}
-#login h1{margin:0 0 8px}#login input{width:100%;margin:0}#login button{margin:4px 0 0}
-#dash{max-width:1100px;margin:0 auto}#dash h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#cards{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:24px}
-.phone{width:min(100%,300px);border:7px solid #26324a;border-radius:28px;background:#1b2334;padding:18px;text-align:center;overflow-wrap:anywhere}
-.phone h2{margin:4px 0 12px}.phone p{line-height:1.65;color:#c5cede}
-#notice{max-width:720px;margin:16px auto;padding:12px 14px;border-radius:10px;background:#26324a;color:#e8ecf4;white-space:pre-wrap;overflow-wrap:anywhere}
-#view{position:fixed;inset:0;background:#121826;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
-#toolbar{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;padding:6px;max-height:28vh;overflow:auto}
-#screen{flex:1;min-height:0;min-width:0;overflow:hidden;background:#080b12;border-radius:8px}
-#screen canvas{max-width:100%;max-height:100%}#apps{max-height:22vh;overflow:auto;padding:4px 10px}#apps:empty{display:none}
+:root{color-scheme:dark;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;background:#090d14;color:#f4f6fb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#090d14;color:#f4f6fb}body{min-height:100dvh;padding:18px;font-size:15px}
+button,input{font:inherit;color:inherit;background:#202b3d;border:1px solid #34445f;border-radius:12px;padding:11px 14px;margin:3px}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}.go{background:#8bdc35;color:#10170b;border-color:#8bdc35;font-weight:750}
+#login{width:min(100%,390px);margin:12vh auto 0;padding:24px;background:#141d2b;border:1px solid #2a3951;border-radius:20px;display:grid;gap:10px}#login h1{margin:0 0 8px}#login input{width:100%;margin:0}#login button{margin:4px 0 0}
+#dash{max-width:1000px;margin:0 auto}#dash h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#cards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:24px}.phone{width:min(100%,300px);border:1px solid #2c3b52;border-radius:24px;background:#141d2b;padding:20px;text-align:center;overflow-wrap:anywhere;box-shadow:0 12px 34px #0005}.phone h2{margin:4px 0 12px}.phone p{line-height:1.65;color:#c5cede}
+#notice{max-width:720px;margin:16px auto;padding:12px 14px;border-radius:10px;background:#202b3d;color:#e8ecf4;white-space:pre-wrap;overflow-wrap:anywhere}
+/* VMOS-style full-screen phone viewer */
+#view{position:fixed;inset:0;z-index:20;background:#05080e;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+#phonebar{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111a28;border-bottom:1px solid #263349}
+#phonebar .bar-left{display:flex;align-items:center;gap:10px;font-weight:650}#phonebar button{margin:0;padding:7px 11px;border-radius:10px;background:#202c40}
+#phone-actions{display:none;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;background:#111a28;border-bottom:1px solid #263349}#phone-actions.open{display:flex}#phone-actions button{font-size:13px;padding:8px 10px;margin:0}
+#phone-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;background:#05080e;overflow:hidden}
+#screen{height:100%;width:auto;max-width:100%;aspect-ratio:9/19.5;min-width:0;overflow:hidden;background:#000;position:relative;touch-action:pan-x pan-y}
+#screen canvas{display:block;max-width:100%!important;max-height:100%!important;object-fit:contain}
+#apps{max-height:20vh;overflow:auto;padding:5px 12px;background:#111a28}#apps:empty{display:none}
+#phone-nav{height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-evenly;background:#111a28;border-top:1px solid #263349;padding-bottom:env(safe-area-inset-bottom)}#phone-nav button{width:48px;height:40px;padding:0;margin:0;border:0;background:transparent;font-size:20px;color:#e8edf7}#phone-nav .home-dot{width:17px;height:17px;border:2px solid #e8edf7;border-radius:50%;display:inline-block}
 [hidden]{display:none!important}
-@media(max-width:480px){body{padding:12px}.phone{width:100%}#toolbar button{font-size:13px;padding:8px 9px}}
+@media(min-width:700px){#phone-stage{padding:8px}#screen{height:min(100%,900px);border-radius:22px;box-shadow:0 0 0 5px #202b3d,0 20px 70px #0009}}
+@media(max-width:480px){body{padding:12px}.phone{width:100%}#phonebar{height:44px;min-height:44px}#phone-nav{height:48px;min-height:48px}}
 </style>
 </head>
 <body>
@@ -41,21 +42,25 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.go{background:#ff
   <div id="cards"></div>
 </main>
 <section id="view" hidden>
-  <div id="toolbar">
-    <button type="button" onclick="closeView()">Close</button>
-    <button type="button" onclick="key('back')">Back</button>
-    <button type="button" onclick="key('home')">Home</button>
-    <button type="button" onclick="key('recents')">Recent apps</button>
+  <header id="phonebar">
+    <div class="bar-left"><button type="button" onclick="closeView()" aria-label="Close phone">‹</button><span id="phone-title">Android Phone</span></div>
+    <div><button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen">⛶</button><button type="button" onclick="toggleActions()" aria-label="More actions">⋮</button></div>
+  </header>
+  <div id="phone-actions">
     <button type="button" onclick="input('scroll','up')">Scroll up</button>
     <button type="button" onclick="input('scroll','down')">Scroll down</button>
     <button type="button" onclick="input('rotate')">Rotate</button>
     <button type="button" onclick="paste()">Paste text</button>
-    <button type="button" onclick="toggleFullscreen()">Fullscreen</button>
     <button type="button" onclick="listApps()">Apps</button>
     <label><button type="button" onclick="document.querySelector('#apk').click()">Install APK</button><input id="apk" type="file" accept=".apk" hidden></label>
   </div>
   <div id="apps"></div>
-  <div id="screen"></div>
+  <main id="phone-stage"><div id="screen"></div></main>
+  <nav id="phone-nav" aria-label="Android navigation">
+    <button type="button" onclick="key('back')" aria-label="Back">‹</button>
+    <button type="button" onclick="key('home')" aria-label="Home"><span class="home-dot"></span></button>
+    <button type="button" onclick="key('recents')" aria-label="Recent apps">▢</button>
+  </nav>
 </section>
 <script type="module">
 const $ = s => document.querySelector(s);
@@ -85,16 +90,18 @@ function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 async function openPhone(id){
   closeView(); cur=id; $('#view').hidden=false;
   try{
-    if(!RFBClass){ const mod=await import('https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js'); RFBClass=mod.default; }
+    if(!RFBClass){ const mod=await import('https://cdn.jsdelivr.net/gh/novnc/noVNC@v1.5.0/core/rfb.js'); RFBClass=mod.default; }
+    $('#phone-title').textContent=`Android Phone ${String(id).padStart(2,'0')}`;
     const scheme=location.protocol==='https:'?'wss:':'ws:';
     rfb=new RFBClass($('#screen'),`${scheme}//${location.host}/ws/${id}`);
-    rfb.scaleViewport=true; rfb.resizeSession=true;
+    rfb.scaleViewport=true; rfb.resizeSession=false;
     rfb.addEventListener('connect',()=>notice(''));
     rfb.addEventListener('disconnect',()=>{ if(!$('#view').hidden) alert('Phone connection closed. Check that the emulator is running.'); });
     rfb.addEventListener('securityfailure',e=>alert('Remote screen security error: '+(e.detail?.reason||'unknown')));
   }catch(e){ $('#screen').textContent='Could not load the remote-control client. Check your internet/CDN access, then reload this page. Details: '+e.message; }
 }
-function closeView(){ if(rfb){try{rfb.disconnect();}catch{}} rfb=null; $('#screen').innerHTML=''; $('#apps').innerHTML=''; $('#view').hidden=true; }
+function closeView(){ if(rfb){try{rfb.disconnect();}catch{}} rfb=null; $('#screen').innerHTML=''; $('#apps').innerHTML=''; $('#phone-actions').classList.remove('open'); $('#view').hidden=true; }
+function toggleActions(){ $('#phone-actions').classList.toggle('open'); }
 async function sendInput(type,value){ if(cur===null)return; await post(`/api/devices/${cur}/input`,{type,value}); }
 function toggleFullscreen(){ const el=$('#view'); if(!document.fullscreenElement) el.requestFullscreen?.().catch(e=>alert(e.message)); else document.exitFullscreen?.(); }
 async function listApps(){
@@ -107,6 +114,7 @@ Object.assign(window,{
   power:(id,action)=>run(async()=>{await post(`/api/devices/${id}/power/${action}`);await refresh();}),
   openPhone,
   closeView,
+  toggleActions,
   input:(type,value)=>run(()=>sendInput(type,value)),
   key:value=>window.input('key',value),
   paste:()=>{const value=prompt('Text to type into the focused field');if(value)window.input('text',value);},
