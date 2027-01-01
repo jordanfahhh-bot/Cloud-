@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cloud phones</title>
+<style>
+body{margin:0;background:#121826;color:#e8ecf4;font:15px system-ui,sans-serif;padding:16px}
+button,input{font:inherit;color:inherit;background:#26324a;border:0;border-radius:8px;padding:9px 12px;margin:3px}
+button{cursor:pointer}.go{background:#ffb547;color:#121826}
+#cards{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.phone{width:270px;border:8px solid #26324a;border-radius:34px;background:#1b2334;padding:18px;text-align:center}
+#view{position:fixed;inset:0;background:#121826;display:flex;flex-direction:column}
+#screen{flex:1;min-height:0}[hidden]{display:none!important}
+#apps{max-height:30vh;overflow:auto}#bar{text-align:center}
+</style>
+<form id="login" hidden><h1>Cloud phones</h1><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password"><button class="go">Sign in</button></form>
+<main id="dash" hidden><h1>Your phones <button onclick="logout()">Sign out</button></h1><div id="cards"></div></main>
+<section id="view" hidden>
+<div id="bar"><button onclick="closeView()">Close</button><button onclick="key('back')">Back</button><button onclick="key('home')">Home</button><button onclick="key('recents')">Recent apps</button><button onclick="input('scroll','up')">Scroll up</button><button onclick="input('scroll','down')">Scroll down</button><button onclick="input('rotate')">Rotate</button><button onclick="paste()">Paste text</button><button onclick="$('#view').requestFullscreen?.()">Fullscreen</button><button onclick="listApps()">Apps</button><label><button onclick="$('#apk').click()">Install APK</button><input id="apk" type="file" accept=".apk" hidden></label></div>
+<div id="apps"></div><div id="screen"></div></section>
+<script type="module">
+import RFB from "https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js";
+const $=s=>document.querySelector(s);let cur,rfb,busy;
+async function api(path,opt={}){const r=await fetch(path,opt);if(r.status==401&&path!="/login"){show(false)}const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.detail||r.statusText),{s:r.status});return d}
+const post=(p,b)=>api(p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+const run=f=>f().catch(e=>alert(e.message));
+function show(on){$('#login').hidden=on;$('#dash').hidden=!on}
+async function refresh(){if(busy)return;busy=true;try{const list=await api('/api/devices');show(true);
+$('#cards').innerHTML=list.map(d=>`<article class="phone"><h2>Android Phone 0${d.id}</h2><p><b>${d.status}</b></p><p>Android ${d.version||'–'}<br>RAM ${d.ram||'–'}<br>CPU ${d.cpu||'–'}<br>Storage ${d.storage||'–'}</p><button onclick="power(${d.id},'start')">Start</button><button onclick="power(${d.id},'stop')">Stop</button><button onclick="power(${d.id},'restart')">Restart</button><br><button class="go" onclick="openPhone(${d.id})">Open phone</button></article>`).join('')}catch(e){if(e.s!=401){show(true);$('#cards').textContent=e.message}}busy=false}
+Object.assign(window,{$,
+power:(i,a)=>run(async()=>{await post(`/api/devices/${i}/power/${a}`);refresh()}),
+openPhone:i=>{closeView();cur=i;$('#view').hidden=false;rfb=new RFB($('#screen'),`wss://${location.host}/ws/${i}`);rfb.scaleViewport=true},
+closeView:()=>{rfb?.disconnect();rfb=null;$('#screen').innerHTML='';$('#apps').innerHTML='';$('#view').hidden=true},
+input:(type,value)=>run(()=>post(`/api/devices/${cur}/input`,{type,value})),
+key:v=>window.input('key',v),
+paste:()=>{const t=prompt('Text to type into the focused field');if(t)window.input('text',t)},
+listApps:()=>run(async()=>{const list=await api(`/api/devices/${cur}/apps`),box=$('#apps');box.textContent=list.length?'':'No installed apps yet.';for(const p of list){const row=document.createElement('div');row.append(p);for(const [n,m,s] of [['Launch','POST','/launch'],['Uninstall','DELETE','']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>run(async()=>{if(m=='DELETE'&&!confirm('Uninstall '+p+'?'))return;await api(`/api/devices/${cur}/apps/${p}${s}`,{method:m});if(m=='DELETE')window.listApps()});row.append(b)}box.append(row)}}),
+logout:()=>run(async()=>{await post('/logout');show(false)})});
+$('#apk').onchange=e=>run(async()=>{const f=new FormData();f.append('file',e.target.files[0]);e.target.value='';await api(`/api/devices/${cur}/apps`,{method:'POST',body:f});alert('Installed')});
+$('#login').onsubmit=e=>{e.preventDefault();run(async()=>{await post('/login',{u:$('#u').value,p:$('#p').value});refresh()})};
+show(false);refresh();setInterval(()=>{if(!$('#dash').hidden&&$('#view').hidden)refresh()},6000);
+</script>
