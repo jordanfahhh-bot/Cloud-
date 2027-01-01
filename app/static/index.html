@@ -2,33 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#121826">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#090d14">
 <title>Cloud Phones</title>
 <style>
 :root{color-scheme:dark;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;background:#090d14;color:#f4f6fb}
-*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#090d14;color:#f4f6fb}body{min-height:100dvh;padding:18px;font-size:15px}
-button,input{font:inherit;color:inherit;background:#202b3d;border:1px solid #34445f;border-radius:12px;padding:11px 14px;margin:3px}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}.go{background:#8bdc35;color:#10170b;border-color:#8bdc35;font-weight:750}
-#login{width:min(100%,390px);margin:12vh auto 0;padding:24px;background:#141d2b;border:1px solid #2a3951;border-radius:20px;display:grid;gap:10px}#login h1{margin:0 0 8px}#login input{width:100%;margin:0}#login button{margin:4px 0 0}
-#dash{max-width:1000px;margin:0 auto}#dash h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#cards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:24px}.phone{width:min(100%,300px);border:1px solid #2c3b52;border-radius:24px;background:#141d2b;padding:20px;text-align:center;overflow-wrap:anywhere;box-shadow:0 12px 34px #0005}.phone h2{margin:4px 0 12px}.phone p{line-height:1.65;color:#c5cede}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#090d14;color:#f4f6fb}
+body{min-height:100dvh;padding:18px;font-size:15px}
+html.viewing,html.viewing body{height:100%;height:100dvh;width:100%;padding:0!important;margin:0!important;overflow:hidden!important;background:#000!important;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:none}
+button,input{font:inherit;color:inherit;background:#202b3d;border:1px solid #34445f;border-radius:12px;padding:11px 14px;margin:3px}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:wait}
+.go{background:#8bdc35;color:#10170b;border-color:#8bdc35;font-weight:750}
+#login{width:min(100%,390px);margin:12vh auto 0;padding:24px;background:#141d2b;border:1px solid #2a3951;border-radius:20px;display:grid;gap:10px}
+#login h1{margin:0 0 8px}
+#login input{width:100%;margin:0}
+#login button{margin:4px 0 0}
+#dash{max-width:1000px;margin:0 auto}
+#dash h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#cards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:24px}
+.phone{width:min(100%,300px);border:1px solid #2c3b52;border-radius:24px;background:#141d2b;padding:20px;text-align:center;overflow-wrap:anywhere;box-shadow:0 12px 34px #0005}
+.phone h2{margin:4px 0 12px}
+.phone p{line-height:1.65;color:#c5cede}
 #notice{max-width:720px;margin:16px auto;padding:12px 14px;border-radius:10px;background:#202b3d;color:#e8ecf4;white-space:pre-wrap;overflow-wrap:anywhere}
-/* VMOS-style full-screen phone viewer */
-#view{position:fixed;inset:0;z-index:20;background:#05080e;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
-#phonebar{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111a28;border-bottom:1px solid #263349}
-#phonebar .bar-left{display:flex;align-items:center;gap:10px;font-weight:650}#phonebar button{margin:0;padding:7px 11px;border-radius:10px;background:#202c40}
-#phone-actions{display:none;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;background:#111a28;border-bottom:1px solid #263349}#phone-actions.open{display:flex}#phone-actions button{font-size:13px;padding:8px 10px;margin:0}
-#phone-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;background:#05080e;overflow:hidden}
-#screen{height:100%;width:auto;max-width:100%;aspect-ratio:9/19.5;min-width:0;overflow:hidden;background:#000;position:relative;touch-action:pan-x pan-y}
-#screen canvas{display:block;max-width:100%!important;max-height:100%!important;object-fit:contain}
-#apps{max-height:20vh;overflow:auto;padding:5px 12px;background:#111a28}#apps:empty{display:none}
-#phone-nav{height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-evenly;background:#111a28;border-top:1px solid #263349;padding-bottom:env(safe-area-inset-bottom)}#phone-nav button{width:48px;height:40px;padding:0;margin:0;border:0;background:transparent;font-size:20px;color:#e8edf7}#phone-nav .home-dot{width:17px;height:17px;border:2px solid #e8edf7;border-radius:50%;display:inline-block}
+
+/* Pure full-viewport live Android display (zero chrome, zero borders, zero margins) */
+#view{position:fixed;inset:0;z-index:9999;width:100vw;width:100dvw;height:100vh;height:100dvh;margin:0;padding:0;border:0;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none}
+#screen{position:relative;width:100%;height:100%;margin:0;padding:0;border:0;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:none!important}
+#screen > div{width:100%!important;height:100%!important;margin:0!important;padding:0!important;background:#000!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;touch-action:none!important;cursor:none!important}
+#screen canvas{display:block!important;margin:auto!important;padding:0!important;border:0!important;outline:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;touch-action:none!important;cursor:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#screen * {cursor:none!important}
+#view-msg{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:#000;color:#e8edf7;text-align:center;font-size:15px}
+
 [hidden]{display:none!important}
-@media(min-width:700px){#phone-stage{padding:8px}#screen{height:min(100%,900px);border-radius:22px;box-shadow:0 0 0 5px #202b3d,0 20px 70px #0009}}
-@media(max-width:480px){body{padding:12px}.phone{width:100%}#phonebar{height:44px;min-height:44px}#phone-nav{height:48px;min-height:48px}}
+@media(max-width:480px){body{padding:12px}.phone{width:100%}}
 </style>
 </head>
 <body>
-<!-- Keep the login visible even if an external JavaScript CDN is unavailable. -->
 <form id="login">
   <h1>Cloud Phones</h1>
   <input id="u" placeholder="Username" autocomplete="username" required>
@@ -36,100 +50,189 @@ button,input{font:inherit;color:inherit;background:#202b3d;border:1px solid #344
   <button class="go" type="submit">Sign in</button>
   <div id="login-error" role="status" aria-live="polite"></div>
 </form>
+
 <main id="dash" hidden>
   <h1>Your phones <button type="button" onclick="logout()">Sign out</button></h1>
   <div id="notice" hidden></div>
   <div id="cards"></div>
 </main>
-<section id="view" hidden>
-  <header id="phonebar">
-    <div class="bar-left"><button type="button" onclick="closeView()" aria-label="Close phone">‹</button><span id="phone-title">Android Phone</span></div>
-    <div><button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen">⛶</button><button type="button" onclick="toggleActions()" aria-label="More actions">⋮</button></div>
-  </header>
-  <div id="phone-actions">
-    <button type="button" onclick="input('scroll','up')">Scroll up</button>
-    <button type="button" onclick="input('scroll','down')">Scroll down</button>
-    <button type="button" onclick="input('rotate')">Rotate</button>
-    <button type="button" onclick="paste()">Paste text</button>
-    <button type="button" onclick="listApps()">Apps</button>
-    <label><button type="button" onclick="document.querySelector('#apk').click()">Install APK</button><input id="apk" type="file" accept=".apk" hidden></label>
-  </div>
-  <div id="apps"></div>
-  <main id="phone-stage"><div id="screen"></div></main>
-  <nav id="phone-nav" aria-label="Android navigation">
-    <button type="button" onclick="key('back')" aria-label="Back">‹</button>
-    <button type="button" onclick="key('home')" aria-label="Home"><span class="home-dot"></span></button>
-    <button type="button" onclick="key('recents')" aria-label="Recent apps">▢</button>
-  </nav>
+
+<section id="view" hidden aria-label="Android Phone Display">
+  <div id="screen"></div>
+  <div id="view-msg" hidden></div>
 </section>
+
 <script type="module">
 const $ = s => document.querySelector(s);
-let cur = null, rfb = null, busy = false, RFBClass = null;
+let cur = null, rfb = null, busy = false, RFBClass = null, historyPushed = false;
 
 function showDashboard(on){ $('#login').hidden = on; $('#dash').hidden = !on; }
-function notice(message){ const n=$('#notice'); n.textContent=message; n.hidden=!message; }
-async function api(path,opt={}){
-  const r=await fetch(path,{credentials:'same-origin',...opt});
-  const d=await r.json().catch(()=>({}));
-  if(r.status===401){ showDashboard(false); $('#login-error').textContent='Please sign in.'; }
-  if(!r.ok) throw Object.assign(new Error(d.detail||r.statusText||'Request failed'),{status:r.status});
+function notice(message){ const n = $('#notice'); n.textContent = message; n.hidden = !message; }
+function setViewMessage(msg){ const el = $('#view-msg'); el.textContent = msg || ''; el.hidden = !msg; }
+function setThemeColor(color){ const meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', color); }
+function escapeHtml(v){ return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function api(path, opt = {}){
+  const r = await fetch(path, { credentials: 'same-origin', ...opt });
+  const d = await r.json().catch(() => ({}));
+  if(r.status === 401){ showDashboard(false); $('#login-error').textContent = 'Please sign in.'; }
+  if(!r.ok) throw Object.assign(new Error(d.detail || r.statusText || 'Request failed'), { status: r.status });
   return d;
 }
-const post=(path,body)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
-const run=fn=>fn().catch(e=>{ if(e.status!==401) alert(e.message||'Something went wrong'); });
+const post = (path, body) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+const run = fn => fn().catch(e => { if(e.status !== 401) alert(e.message || 'Something went wrong'); });
+
+function renderCards(list){
+  $('#cards').innerHTML = list.map(d =>
+    `<article class="phone"><h2>Android Phone ${String(d.id).padStart(2,'0')}</h2><p><b>${escapeHtml(d.status||'unknown')}</b></p><p>Android ${escapeHtml(d.version||'–')}<br>RAM ${escapeHtml(d.ram||'–')}<br>CPU ${escapeHtml(d.cpu||'–')}<br>Storage ${escapeHtml(d.storage||'–')}</p><button type="button" onclick="power(${d.id},'start')">Start</button><button type="button" onclick="power(${d.id},'stop')">Stop</button><button type="button" onclick="power(${d.id},'restart')">Restart</button><br><button type="button" class="go" onclick="openPhone(${d.id})">Open phone</button></article>`
+  ).join('');
+}
 
 async function refresh(){
-  if(busy) return; busy=true;
+  if(busy) return;
+  busy = true;
   try{
-    const list=await api('/api/devices'); showDashboard(true); notice('');
-    $('#cards').innerHTML=list.map(d=>`<article class="phone"><h2>Android Phone ${String(d.id).padStart(2,'0')}</h2><p><b>${escapeHtml(d.status||'unknown')}</b></p><p>Android ${escapeHtml(d.version||'–')}<br>RAM ${escapeHtml(d.ram||'–')}<br>CPU ${escapeHtml(d.cpu||'–')}<br>Storage ${escapeHtml(d.storage||'–')}</p><button type="button" onclick="power(${d.id},'start')">Start</button><button type="button" onclick="power(${d.id},'stop')">Stop</button><button type="button" onclick="power(${d.id},'restart')">Restart</button><br><button type="button" class="go" onclick="openPhone(${d.id})">Open phone</button></article>`).join('');
-  }catch(e){ if(e.status!==401){ showDashboard(true); notice('Could not load phones: '+e.message); } }
-  finally{busy=false;}
-}
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function openPhone(id){
-  closeView(); cur=id; $('#view').hidden=false;
-  try{
-    if(!RFBClass){ const mod=await import('https://cdn.jsdelivr.net/gh/novnc/noVNC@v1.5.0/core/rfb.js'); RFBClass=mod.default; }
-    $('#phone-title').textContent=`Android Phone ${String(id).padStart(2,'0')}`;
-    const scheme=location.protocol==='https:'?'wss:':'ws:';
-    rfb=new RFBClass($('#screen'),`${scheme}//${location.host}/ws/${id}`);
-    rfb.scaleViewport=true; rfb.resizeSession=false;
-    rfb.addEventListener('connect',()=>notice(''));
-    rfb.addEventListener('disconnect',()=>{ if(!$('#view').hidden) alert('Phone connection closed. Check that the emulator is running.'); });
-    rfb.addEventListener('securityfailure',e=>alert('Remote screen security error: '+(e.detail?.reason||'unknown')));
-  }catch(e){ $('#screen').textContent='Could not load the remote-control client. Check your internet/CDN access, then reload this page. Details: '+e.message; }
-}
-function closeView(){ if(rfb){try{rfb.disconnect();}catch{}} rfb=null; $('#screen').innerHTML=''; $('#apps').innerHTML=''; $('#phone-actions').classList.remove('open'); $('#view').hidden=true; }
-function toggleActions(){ $('#phone-actions').classList.toggle('open'); }
-async function sendInput(type,value){ if(cur===null)return; await post(`/api/devices/${cur}/input`,{type,value}); }
-function toggleFullscreen(){ const el=$('#view'); if(!document.fullscreenElement) el.requestFullscreen?.().catch(e=>alert(e.message)); else document.exitFullscreen?.(); }
-async function listApps(){
-  try{const list=await api(`/api/devices/${cur}/apps`),box=$('#apps');box.innerHTML='';if(!list.length){box.textContent='No installed apps yet.';return;}
-    for(const pkg of list){const row=document.createElement('div');row.textContent=pkg+' ';for(const [name,method,suffix] of [['Launch','POST','/launch'],['Uninstall','DELETE','']]){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>run(async()=>{if(method==='DELETE'&&!confirm('Uninstall '+pkg+'?'))return;await api(`/api/devices/${cur}/apps/${encodeURIComponent(pkg)}${suffix}`,{method});if(method==='DELETE')listApps();});row.append(b);}box.append(row);}
-  }catch(e){alert(e.message);}
+    const list = await api('/api/devices');
+    showDashboard(true);
+    notice('');
+    renderCards(list);
+  }catch(e){
+    if(e.status !== 401){ showDashboard(true); notice('Could not load phones: ' + e.message); }
+  }finally{ busy = false; }
 }
 
-Object.assign(window,{
-  power:(id,action)=>run(async()=>{await post(`/api/devices/${id}/power/${action}`);await refresh();}),
-  openPhone,
-  closeView,
-  toggleActions,
-  input:(type,value)=>run(()=>sendInput(type,value)),
-  key:value=>window.input('key',value),
-  paste:()=>{const value=prompt('Text to type into the focused field');if(value)window.input('text',value);},
-  listApps,
-  logout:()=>run(async()=>{await post('/logout');showDashboard(false);$('#login-error').textContent='Signed out.';}),
-  toggleFullscreen
+function refitDisplay(){
+  if(!rfb || $('#view').hidden) return;
+  requestAnimationFrame(() => {
+    try{
+      rfb.scaleViewport = true;
+      rfb.clipViewport = false;
+      rfb.showDotCursor = false;
+    }catch{}
+  });
+}
+
+async function openPhone(id){
+  closeView(false);
+  cur = id;
+  document.documentElement.classList.add('viewing');
+  setThemeColor('#000000');
+  $('#view').hidden = false;
+  setViewMessage('');
+
+  if(!historyPushed){
+    history.pushState({ phone: id }, '', '#phone-' + id);
+    historyPushed = true;
+  }
+
+  // Enter fullscreen cleanly when supported (browser back or Escape exits)
+  if(!document.fullscreenElement && $('#view').requestFullscreen){
+    $('#view').requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }
+
+  try{
+    if(!RFBClass){
+      const mod = await import('https://cdn.jsdelivr.net/gh/novnc/noVNC@v1.5.0/core/rfb.js');
+      RFBClass = mod.default;
+    }
+    if(cur !== id || $('#view').hidden) return;
+
+    const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    rfb = new RFBClass($('#screen'), `${scheme}//${location.host}/ws/${id}`, { shared: true });
+    rfb.scaleViewport = true;
+    rfb.clipViewport = false;
+    rfb.resizeSession = false;
+    rfb.showDotCursor = false;
+    rfb.focusOnClick = true;
+    rfb.background = '#000000';
+
+    rfb.addEventListener('connect', () => {
+      notice('');
+      setViewMessage('');
+      refitDisplay();
+      try{ rfb.focus(); }catch{}
+    });
+    rfb.addEventListener('disconnect', () => {
+      if(!$('#view').hidden){
+        setViewMessage('Connection closed. Go back and make sure the emulator is running.');
+      }
+    });
+    rfb.addEventListener('securityfailure', e => {
+      if(!$('#view').hidden){
+        setViewMessage('Remote screen security error: ' + (e.detail?.reason || 'unknown'));
+      }
+    });
+  }catch(e){
+    setViewMessage('Could not load the remote display client: ' + e.message);
+  }
+}
+
+function closeView(popHistory = true){
+  if(rfb){
+    try{ rfb.disconnect(); }catch{}
+    rfb = null;
+  }
+  cur = null;
+  $('#screen').innerHTML = '';
+  setViewMessage('');
+  $('#view').hidden = true;
+  document.documentElement.classList.remove('viewing');
+  setThemeColor('#090d14');
+
+  if(document.fullscreenElement && document.exitFullscreen){
+    document.exitFullscreen().catch(() => {});
+  }
+  if(popHistory && historyPushed){
+    historyPushed = false;
+    if(location.hash.startsWith('#phone-')) history.back();
+  }
+}
+
+window.addEventListener('resize', refitDisplay, { passive: true });
+window.addEventListener('orientationchange', () => setTimeout(refitDisplay, 120), { passive: true });
+document.addEventListener('fullscreenchange', refitDisplay, { passive: true });
+window.addEventListener('popstate', () => {
+  if(!$('#view').hidden){
+    historyPushed = false;
+    closeView(false);
+  }
+});
+window.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('#view').hidden){
+    e.preventDefault();
+    closeView(true);
+  }
 });
 
-$('#apk').addEventListener('change',e=>run(async()=>{const file=e.target.files?.[0];if(!file)return;const form=new FormData();form.append('file',file);const response=await fetch(`/api/devices/${cur}/apps`,{method:'POST',body:form,credentials:'same-origin'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||response.statusText);alert('APK installed successfully.');e.target.value='';}));
-$('#login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{ $('#login-error').textContent='Signing in…'; await post('/login',{u:$('#u').value,p:$('#p').value}); $('#login-error').textContent=''; await refresh(); });});
+Object.assign(window, {
+  power: (id, action) => run(async () => { await post(`/api/devices/${id}/power/${action}`); await refresh(); }),
+  openPhone,
+  closeView,
+  logout: () => run(async () => { await post('/logout'); showDashboard(false); $('#login-error').textContent = 'Signed out.'; })
+});
+
+$('#login').addEventListener('submit', e => {
+  e.preventDefault();
+  run(async () => {
+    $('#login-error').textContent = 'Signing in…';
+    await post('/login', { u: $('#u').value, p: $('#p').value });
+    $('#login-error').textContent = '';
+    await refresh();
+  });
+});
 
 // Initial state is intentionally the visible login form. Do not hide it while checking auth.
 showDashboard(false);
-api('/api/devices').then(list=>{showDashboard(true);$('#cards').innerHTML=list.map(d=>`<article class="phone"><h2>Android Phone ${String(d.id).padStart(2,'0')}</h2><p><b>${escapeHtml(d.status||'unknown')}</b></p><p>Android ${escapeHtml(d.version||'–')}<br>RAM ${escapeHtml(d.ram||'–')}<br>CPU ${escapeHtml(d.cpu||'–')}<br>Storage ${escapeHtml(d.storage||'–')}</p><button type="button" onclick="power(${d.id},'start')">Start</button><button type="button" onclick="power(${d.id},'stop')">Stop</button><button type="button" onclick="power(${d.id},'restart')">Restart</button><br><button type="button" class="go" onclick="openPhone(${d.id})">Open phone</button></article>`).join('');}).catch(e=>{if(e.status!==401){showDashboard(false);$('#login-error').textContent='Server connection error: '+e.message;}});
-setInterval(()=>{if(!$('#dash').hidden&&$('#view').hidden)refresh();},10000);
+api('/api/devices').then(list => {
+  showDashboard(true);
+  renderCards(list);
+}).catch(e => {
+  if(e.status !== 401){
+    showDashboard(false);
+    $('#login-error').textContent = 'Server connection error: ' + e.message;
+  }
+});
+setInterval(() => { if(!$('#dash').hidden && $('#view').hidden) refresh(); }, 10000);
 </script>
 </body>
 </html>
