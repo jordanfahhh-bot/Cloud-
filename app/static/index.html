@@ -1,38 +1,127 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cloud phones</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121826">
+<title>Cloud Phones</title>
 <style>
-body{margin:0;background:#121826;color:#e8ecf4;font:15px system-ui,sans-serif;padding:16px}
-button,input{font:inherit;color:inherit;background:#26324a;border:0;border-radius:8px;padding:9px 12px;margin:3px}
-button{cursor:pointer}.go{background:#ffb547;color:#121826}
-#cards{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
-.phone{width:270px;border:8px solid #26324a;border-radius:34px;background:#1b2334;padding:18px;text-align:center}
-#view{position:fixed;inset:0;background:#121826;display:flex;flex-direction:column}
-#screen{flex:1;min-height:0}[hidden]{display:none!important}
-#apps{max-height:30vh;overflow:auto}#bar{text-align:center}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#121826;color:#e8ecf4;font-size:15px;padding:20px}
+button,input{font:inherit;color:inherit;background:#26324a;border:1px solid #34435f;border-radius:9px;padding:10px 13px;margin:3px}
+button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.go{background:#ffb547;color:#121826;border-color:#ffb547;font-weight:700}
+#login{width:min(100%,390px);margin:12vh auto 0;padding:24px;background:#1b2334;border:1px solid #34435f;border-radius:18px;display:grid;gap:10px}
+#login h1{margin:0 0 8px}#login input{width:100%;margin:0}#login button{margin:4px 0 0}
+#dash{max-width:1100px;margin:0 auto}#dash h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#cards{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:24px}
+.phone{width:min(100%,300px);border:7px solid #26324a;border-radius:28px;background:#1b2334;padding:18px;text-align:center;overflow-wrap:anywhere}
+.phone h2{margin:4px 0 12px}.phone p{line-height:1.65;color:#c5cede}
+#notice{max-width:720px;margin:16px auto;padding:12px 14px;border-radius:10px;background:#26324a;color:#e8ecf4;white-space:pre-wrap;overflow-wrap:anywhere}
+#view{position:fixed;inset:0;background:#121826;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#toolbar{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;padding:6px;max-height:28vh;overflow:auto}
+#screen{flex:1;min-height:0;min-width:0;overflow:hidden;background:#080b12;border-radius:8px}
+#screen canvas{max-width:100%;max-height:100%}#apps{max-height:22vh;overflow:auto;padding:4px 10px}#apps:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:480px){body{padding:12px}.phone{width:100%}#toolbar button{font-size:13px;padding:8px 9px}}
 </style>
-<form id="login" hidden><h1>Cloud phones</h1><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password"><button class="go">Sign in</button></form>
-<main id="dash" hidden><h1>Your phones <button onclick="logout()">Sign out</button></h1><div id="cards"></div></main>
+</head>
+<body>
+<!-- Keep the login visible even if an external JavaScript CDN is unavailable. -->
+<form id="login">
+  <h1>Cloud Phones</h1>
+  <input id="u" placeholder="Username" autocomplete="username" required>
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="go" type="submit">Sign in</button>
+  <div id="login-error" role="status" aria-live="polite"></div>
+</form>
+<main id="dash" hidden>
+  <h1>Your phones <button type="button" onclick="logout()">Sign out</button></h1>
+  <div id="notice" hidden></div>
+  <div id="cards"></div>
+</main>
 <section id="view" hidden>
-<div id="bar"><button onclick="closeView()">Close</button><button onclick="key('back')">Back</button><button onclick="key('home')">Home</button><button onclick="key('recents')">Recent apps</button><button onclick="input('scroll','up')">Scroll up</button><button onclick="input('scroll','down')">Scroll down</button><button onclick="input('rotate')">Rotate</button><button onclick="paste()">Paste text</button><button onclick="$('#view').requestFullscreen?.()">Fullscreen</button><button onclick="listApps()">Apps</button><label><button onclick="$('#apk').click()">Install APK</button><input id="apk" type="file" accept=".apk" hidden></label></div>
-<div id="apps"></div><div id="screen"></div></section>
+  <div id="toolbar">
+    <button type="button" onclick="closeView()">Close</button>
+    <button type="button" onclick="key('back')">Back</button>
+    <button type="button" onclick="key('home')">Home</button>
+    <button type="button" onclick="key('recents')">Recent apps</button>
+    <button type="button" onclick="input('scroll','up')">Scroll up</button>
+    <button type="button" onclick="input('scroll','down')">Scroll down</button>
+    <button type="button" onclick="input('rotate')">Rotate</button>
+    <button type="button" onclick="paste()">Paste text</button>
+    <button type="button" onclick="toggleFullscreen()">Fullscreen</button>
+    <button type="button" onclick="listApps()">Apps</button>
+    <label><button type="button" onclick="document.querySelector('#apk').click()">Install APK</button><input id="apk" type="file" accept=".apk" hidden></label>
+  </div>
+  <div id="apps"></div>
+  <div id="screen"></div>
+</section>
 <script type="module">
-import RFB from "https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js";
-const $=s=>document.querySelector(s);let cur,rfb,busy;
-async function api(path,opt={}){const r=await fetch(path,opt);if(r.status==401&&path!="/login"){show(false)}const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.detail||r.statusText),{s:r.status});return d}
-const post=(p,b)=>api(p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
-const run=f=>f().catch(e=>alert(e.message));
-function show(on){$('#login').hidden=on;$('#dash').hidden=!on}
-async function refresh(){if(busy)return;busy=true;try{const list=await api('/api/devices');show(true);
-$('#cards').innerHTML=list.map(d=>`<article class="phone"><h2>Android Phone 0${d.id}</h2><p><b>${d.status}</b></p><p>Android ${d.version||'–'}<br>RAM ${d.ram||'–'}<br>CPU ${d.cpu||'–'}<br>Storage ${d.storage||'–'}</p><button onclick="power(${d.id},'start')">Start</button><button onclick="power(${d.id},'stop')">Stop</button><button onclick="power(${d.id},'restart')">Restart</button><br><button class="go" onclick="openPhone(${d.id})">Open phone</button></article>`).join('')}catch(e){if(e.s!=401){show(true);$('#cards').textContent=e.message}}busy=false}
-Object.assign(window,{$,
-power:(i,a)=>run(async()=>{await post(`/api/devices/${i}/power/${a}`);refresh()}),
-openPhone:i=>{closeView();cur=i;$('#view').hidden=false;rfb=new RFB($('#screen'),`wss://${location.host}/ws/${i}`);rfb.scaleViewport=true},
-closeView:()=>{rfb?.disconnect();rfb=null;$('#screen').innerHTML='';$('#apps').innerHTML='';$('#view').hidden=true},
-input:(type,value)=>run(()=>post(`/api/devices/${cur}/input`,{type,value})),
-key:v=>window.input('key',v),
-paste:()=>{const t=prompt('Text to type into the focused field');if(t)window.input('text',t)},
-listApps:()=>run(async()=>{const list=await api(`/api/devices/${cur}/apps`),box=$('#apps');box.textContent=list.length?'':'No installed apps yet.';for(const p of list){const row=document.createElement('div');row.append(p);for(const [n,m,s] of [['Launch','POST','/launch'],['Uninstall','DELETE','']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>run(async()=>{if(m=='DELETE'&&!confirm('Uninstall '+p+'?'))return;await api(`/api/devices/${cur}/apps/${p}${s}`,{method:m});if(m=='DELETE')window.listApps()});row.append(b)}box.append(row)}}),
-logout:()=>run(async()=>{await post('/logout');show(false)})});
-$('#apk').onchange=e=>run(async()=>{const f=new FormData();f.append('file',e.target.files[0]);e.target.value='';await api(`/api/devices/${cur}/apps`,{method:'POST',body:f});alert('Installed')});
-$('#login').onsubmit=e=>{e.preventDefault();run(async()=>{await post('/login',{u:$('#u').value,p:$('#p').value});refresh()})};
-show(false);refresh();setInterval(()=>{if(!$('#dash').hidden&&$('#view').hidden)refresh()},6000);
+const $ = s => document.querySelector(s);
+let cur = null, rfb = null, busy = false, RFBClass = null;
+
+function showDashboard(on){ $('#login').hidden = on; $('#dash').hidden = !on; }
+function notice(message){ const n=$('#notice'); n.textContent=message; n.hidden=!message; }
+async function api(path,opt={}){
+  const r=await fetch(path,{credentials:'same-origin',...opt});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){ showDashboard(false); $('#login-error').textContent='Please sign in.'; }
+  if(!r.ok) throw Object.assign(new Error(d.detail||r.statusText||'Request failed'),{status:r.status});
+  return d;
+}
+const post=(path,body)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+const run=fn=>fn().catch(e=>{ if(e.status!==401) alert(e.message||'Something went wrong'); });
+
+async function refresh(){
+  if(busy) return; busy=true;
+  try{
+    const list=await api('/api/devices'); showDashboard(true); notice('');
+    $('#cards').innerHTML=list.map(d=>`<article class="phone"><h2>Android Phone ${String(d.id).padStart(2,'0')}</h2><p><b>${escapeHtml(d.status||'unknown')}</b></p><p>Android ${escapeHtml(d.version||'–')}<br>RAM ${escapeHtml(d.ram||'–')}<br>CPU ${escapeHtml(d.cpu||'–')}<br>Storage ${escapeHtml(d.storage||'–')}</p><button type="button" onclick="power(${d.id},'start')">Start</button><button type="button" onclick="power(${d.id},'stop')">Stop</button><button type="button" onclick="power(${d.id},'restart')">Restart</button><br><button type="button" class="go" onclick="openPhone(${d.id})">Open phone</button></article>`).join('');
+  }catch(e){ if(e.status!==401){ showDashboard(true); notice('Could not load phones: '+e.message); } }
+  finally{busy=false;}
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function openPhone(id){
+  closeView(); cur=id; $('#view').hidden=false;
+  try{
+    if(!RFBClass){ const mod=await import('https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js'); RFBClass=mod.default; }
+    const scheme=location.protocol==='https:'?'wss:':'ws:';
+    rfb=new RFBClass($('#screen'),`${scheme}//${location.host}/ws/${id}`);
+    rfb.scaleViewport=true; rfb.resizeSession=true;
+    rfb.addEventListener('connect',()=>notice(''));
+    rfb.addEventListener('disconnect',()=>{ if(!$('#view').hidden) alert('Phone connection closed. Check that the emulator is running.'); });
+    rfb.addEventListener('securityfailure',e=>alert('Remote screen security error: '+(e.detail?.reason||'unknown')));
+  }catch(e){ $('#screen').textContent='Could not load the remote-control client. Check your internet/CDN access, then reload this page. Details: '+e.message; }
+}
+function closeView(){ if(rfb){try{rfb.disconnect();}catch{}} rfb=null; $('#screen').innerHTML=''; $('#apps').innerHTML=''; $('#view').hidden=true; }
+async function sendInput(type,value){ if(cur===null)return; await post(`/api/devices/${cur}/input`,{type,value}); }
+function toggleFullscreen(){ const el=$('#view'); if(!document.fullscreenElement) el.requestFullscreen?.().catch(e=>alert(e.message)); else document.exitFullscreen?.(); }
+async function listApps(){
+  try{const list=await api(`/api/devices/${cur}/apps`),box=$('#apps');box.innerHTML='';if(!list.length){box.textContent='No installed apps yet.';return;}
+    for(const pkg of list){const row=document.createElement('div');row.textContent=pkg+' ';for(const [name,method,suffix] of [['Launch','POST','/launch'],['Uninstall','DELETE','']]){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>run(async()=>{if(method==='DELETE'&&!confirm('Uninstall '+pkg+'?'))return;await api(`/api/devices/${cur}/apps/${encodeURIComponent(pkg)}${suffix}`,{method});if(method==='DELETE')listApps();});row.append(b);}box.append(row);}
+  }catch(e){alert(e.message);}
+}
+
+Object.assign(window,{
+  power:(id,action)=>run(async()=>{await post(`/api/devices/${id}/power/${action}`);await refresh();}),
+  openPhone,
+  closeView,
+  input:(type,value)=>run(()=>sendInput(type,value)),
+  key:value=>window.input('key',value),
+  paste:()=>{const value=prompt('Text to type into the focused field');if(value)window.input('text',value);},
+  listApps,
+  logout:()=>run(async()=>{await post('/logout');showDashboard(false);$('#login-error').textContent='Signed out.';}),
+  toggleFullscreen
+});
+
+$('#apk').addEventListener('change',e=>run(async()=>{const file=e.target.files?.[0];if(!file)return;const form=new FormData();form.append('file',file);const response=await fetch(`/api/devices/${cur}/apps`,{method:'POST',body:form,credentials:'same-origin'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||response.statusText);alert('APK installed successfully.');e.target.value='';}));
+$('#login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{ $('#login-error').textContent='Signing in…'; await post('/login',{u:$('#u').value,p:$('#p').value}); $('#login-error').textContent=''; await refresh(); });});
+
+// Initial state is intentionally the visible login form. Do not hide it while checking auth.
+showDashboard(false);
+api('/api/devices').then(list=>{showDashboard(true);$('#cards').innerHTML=list.map(d=>`<article class="phone"><h2>Android Phone ${String(d.id).padStart(2,'0')}</h2><p><b>${escapeHtml(d.status||'unknown')}</b></p><p>Android ${escapeHtml(d.version||'–')}<br>RAM ${escapeHtml(d.ram||'–')}<br>CPU ${escapeHtml(d.cpu||'–')}<br>Storage ${escapeHtml(d.storage||'–')}</p><button type="button" onclick="power(${d.id},'start')">Start</button><button type="button" onclick="power(${d.id},'stop')">Stop</button><button type="button" onclick="power(${d.id},'restart')">Restart</button><br><button type="button" class="go" onclick="openPhone(${d.id})">Open phone</button></article>`).join('');}).catch(e=>{if(e.status!==401){showDashboard(false);$('#login-error').textContent='Server connection error: '+e.message;}});
+setInterval(()=>{if(!$('#dash').hidden&&$('#view').hidden)refresh();},10000);
 </script>
+</body>
+</html>
