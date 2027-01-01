@@ -1,34 +1,13 @@
-# Two-phone Android cloud platform
-Browser -> Railway (login, dashboard) -> Cloudflare Tunnel -> agent on your KVM VPS -> phone1 / phone2.
-Railway has no /dev/kvm, privileged containers or nested virtualization, so no Android runs there.
+# Two-phone Android cloud platform (single VPS)
+Browser -> Cloudflare Tunnel -> web -> agent -> phone1 / phone2. Needs x86_64, /dev/kvm, Docker.
 
-## 1. VPS (x86_64 with KVM; needs Docker and the compose plugin)
-Create a Cloudflare Tunnel with public hostname -> http://agent:9000, copy its token, then in `agent/`:
+Tunnel public hostname service: http://web:8000
 
-    echo "AGENT_TOKEN=$(openssl rand -hex 32)" > .env
-    echo "TUNNEL_TOKEN=<tunnel token>" >> .env
+In `agent/.env` set AGENT_TOKEN (32+ characters), TUNNEL_TOKEN, ADMIN_USER, ADMIN_PASSWORD, then:
+
     docker compose up -d --build
 
-First boot takes several minutes. No phone or ADB port is published.
+Limits: noVNC (not WebRTC), no pinch or audio, paste is one-way ASCII, no split APKs.
+The agent holds the Docker socket (root-level access). Keep the token secret.
 
-## 2. Railway
-Deploy the repository root, attach a Volume at /data, generate a domain, and set:
-
-| Variable | Value |
-|---|---|
-| ADMIN_USER, ADMIN_PASSWORD | your login (use a long password) |
-| AGENT_URL | https:// tunnel hostname |
-| AGENT_TOKEN | same as the VPS .env |
-| SESSION_SECRET | optional; otherwise generated in DATA_DIR |
-| DATA_DIR | optional, default /data |
-| PORT | set by Railway |
-
-## 3. Check it works
-- Both cards reach "online".
-- Install an APK on Phone 01; it must not appear on Phone 02.
-- Restart Phone 01; the app must still be there.
-
-## Limits
-- Screen is VNC (noVNC), not WebRTC: expect some lag. No pinch gestures or audio.
-- Paste is one-way (into Android) and ASCII only. Split APKs are not supported.
-- The agent holds the Docker socket, which is root-level access to the VPS. Keep the token secret.
+Test setup: run `bash start.sh` (login admin / 12).
