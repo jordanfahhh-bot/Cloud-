@@ -4,9 +4,10 @@ x-phone: &phone
   restart: unless-stopped
   environment:
     EMULATOR_DEVICE: "Samsung Galaxy S10"
+    EMULATOR_NO_SKIN: "true"
     WEB_VNC: "true"
     EMULATOR_DATA_PARTITION: "6g"
-    EMULATOR_ADDITIONAL_ARGS: "-memory 4096"
+    EMULATOR_ADDITIONAL_ARGS: "-memory 4096 -no-boot-anim"
 services:
   phone1: {<<: *phone, container_name: phone1, volumes: ["data1:/home/androidusr"]}
   phone2: {<<: *phone, container_name: phone2, volumes: ["data2:/home/androidusr"]}
