@@ -16,9 +16,18 @@ services:
     environment: {AGENT_TOKEN: "${AGENT_TOKEN:?set it}"}
     volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
     restart: unless-stopped
+  web:
+    build: ..
+    environment:
+      ADMIN_USER: "${ADMIN_USER:?set it}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set it}"
+      AGENT_URL: "http://agent:9000"
+      AGENT_TOKEN: "${AGENT_TOKEN:?set it}"
+    volumes: ["webdata:/data"]
+    restart: unless-stopped
   tunnel:
     image: cloudflare/cloudflared:latest
     command: tunnel run
     environment: {TUNNEL_TOKEN: "${TUNNEL_TOKEN:?set it}"}
     restart: unless-stopped
-volumes: {data1: {}, data2: {}}
+volumes: {data1: {}, data2: {}, webdata: {}}
