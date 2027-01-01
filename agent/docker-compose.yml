@@ -1,0 +1,24 @@
+x-phone: &phone
+  image: budtmo/docker-android:emulator_14.0
+  devices: ["/dev/kvm"]
+  restart: unless-stopped
+  environment:
+    EMULATOR_DEVICE: "Samsung Galaxy S10"
+    WEB_VNC: "true"
+    EMULATOR_DATA_PARTITION: "6g"
+    EMULATOR_ADDITIONAL_ARGS: "-memory 4096"
+services:
+  phone1: {<<: *phone, container_name: phone1, volumes: ["data1:/home/androidusr"]}
+  phone2: {<<: *phone, container_name: phone2, volumes: ["data2:/home/androidusr"]}
+  agent:
+    build: ..
+    command: uvicorn agent.agent:app --host 0.0.0.0 --port 9000
+    environment: {AGENT_TOKEN: "${AGENT_TOKEN:?set it}"}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    restart: unless-stopped
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel run
+    environment: {TUNNEL_TOKEN: "${TUNNEL_TOKEN:?set it}"}
+    restart: unless-stopped
+volumes: {data1: {}, data2: {}}
